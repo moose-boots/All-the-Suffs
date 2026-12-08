@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101c29">
+    <meta
+      name="description"
+      content="Calculate horizontal curve stations and basic simple-curve geometry."
+    >
+    <title>CurveDesk — Horizontal curve calculator</title>
+    <style>
+:root {
+  color-scheme: light;
+  --ink: #172534;
+  --ink-soft: #485968;
+  --muted: #82909b;
+  --line: #e4e9e9;
+  --paper: #f5f7f5;
+  --white: #fff;
+  --navy: #101c29;
+  --teal: #218e81;
+  --teal-dark: #17776d;
+  --mint: #eaf5f1;
+  --amber: #d6a64f;
+  --danger: #a63d38;
+  --mono: "DM Mono", "SFMono-Regular", Consolas, monospace;
+  --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 9% 25%, rgba(224, 235, 230, 0.47), transparent 34rem),
+    var(--paper);
+  font-family: var(--sans);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.topbar {
+  height: 70px;
+  padding: 0 max(6.4vw, calc((100vw - 1200px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #f2f6f5;
+  background: var(--navy);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  color: #6bc0ae;
+}
+
+.brand-mark svg {
+  width: 27px;
+  height: 27px;
+}
+
+.brand-light {
+  color: #82a2a3;
+  font-weight: 500;
+}
+
+.topbar-label,
+.eyebrow,
+.field-symbol,
+.unit-chip,
+.step-badge,
+.result-label,
+.metric-label,
+.metric-unit,
+.method-index,
+.method-tag,
+.page-footer {
+  font-family: var(--mono);
+}
+
+.topbar-label {
+  color: #a5b2b9;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.status-dot,
+.result-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #60b89c;
+  vertical-align: 1px;
+}
+
+.topbar-divider {
+  padding: 0 7px;
+  color: #526371;
+}
+
+main {
+  width: min(1050px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.intro {
+  padding: 66px 0 31px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--teal-dark);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.35px;
+}
+
+.intro .eyebrow span,
+.method-index {
+  color: var(--amber);
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin: 17px 0 13px;
+  font-size: clamp(36px, 5vw, 53px);
+  font-weight: 500;
+  letter-spacing: -2.7px;
+  line-height: 1.12;
+}
+
+h1 span {
+  color: #74838e;
+}
+
+.intro-copy {
+  max-width: 520px;
+  margin-bottom: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.panel {
+  border: 1px solid rgba(218, 226, 224, 0.88);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: 0 9px 28px rgba(32, 54, 60, 0.045);
+}
+
+.input-panel,
+.result-panel {
+  padding: 27px 29px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.panel-kicker {
+  margin-bottom: 7px;
+  color: #8a979d;
+  font-size: 9px;
+  letter-spacing: 1.1px;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.step-badge {
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: #7d8b91;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.field {
+  margin-bottom: 17px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field-row .field {
+  margin-bottom: 8px;
+}
+
+.field label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.field-symbol {
+  color: #9aa5aa;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.6px;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap input {
+  width: 100%;
+  height: 44px;
+  padding: 0 55px 0 13px;
+  border: 1px solid #dfe6e4;
+  border-radius: 5px;
+  outline: none;
+  color: var(--ink);
+  background: #fcfdfc;
+  font-family: var(--mono);
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.input-wrap input::placeholder {
+  color: #b6c0c1;
+}
+
+.input-wrap input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(33, 142, 129, 0.12);
+}
+
+.unit-chip {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: #859398;
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  pointer-events: none;
+}
+
+.field-hint {
+  margin: 6px 0 0;
+  color: #94a0a4;
+  font-size: 10px;
+}
+
+.form-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 21px 0 17px;
+  color: #77868b;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.form-note svg {
+  flex: 0 0 16px;
+  width: 16px;
+  color: var(--teal);
+}
+
+.calculate-button {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 5px;
+  color: white;
+  background: var(--teal);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.calculate-button:hover {
+  transform: translateY(-1px);
+  background: var(--teal-dark);
+}
+
+.calculate-button:focus-visible {
+  outline: 3px solid rgba(33, 142, 129, 0.3);
+  outline-offset: 3px;
+}
+
+.calculate-button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.error-message {
+  margin: 12px 0 0;
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.result-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.result-panel .panel-heading {
+  margin-bottom: 22px;
+}
+
+.result-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--teal);
+  background: var(--mint);
+}
+
+.result-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.pt-result {
+  min-height: 155px;
+  padding: 19px 20px 15px;
+  border: 1px solid #dcece6;
+  border-radius: 7px;
+  background:
+    linear-gradient(115deg, rgba(234, 245, 241, 0.88), rgba(247, 250, 247, 0.72));
+}
+
+.result-label {
+  color: #6e8582;
+  font-size: 9px;
+  letter-spacing: 0.8px;
+}
+
+.result-dot {
+  background: var(--teal);
+}
+
+.result-symbol {
+  margin-left: 5px;
+  color: #a0aeaa;
+}
+
+.pt-value {
+  display: block;
+  margin-top: 16px;
+  color: #1c534d;
+  font-family: var(--mono);
+  font-size: clamp(32px, 4vw, 42px);
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.pt-value.placeholder {
+  color: #aebcb7;
+}
+
+.result-caption {
+  margin: 10px 0 0;
+  color: #82918d;
+  font-size: 10px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.metric {
+  min-width: 0;
+  padding: 11px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fcfdfc;
+}
+
+.metric-label {
+  display: block;
+  color: #87949a;
+  font-size: 8px;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.metric-label span {
+  color: var(--teal);
+}
+
+.metric-value {
+  display: block;
+  margin-top: 9px;
+  color: #273a46;
+  font-family: var(--mono);
+  font-size: clamp(16px, 2vw, 21px);
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+
+.metric-unit {
+  display: block;
+  margin-top: 3px;
+  color: #9ba6a9;
+  font-size: 8px;
+  letter-spacing: 0.5px;
+}
+
+.result-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: auto;
+  padding-top: 16px;
+  color: #89969a;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.design-checks {
+  display: grid;
+  gap: 10px;
+  padding-top: 15px;
+}
+
+.design-check {
+  display: grid;
+  gap: 5px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fcfdfc;
+}
+
+.design-check > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.check-label {
+  color: #78878c;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.55px;
+}
+
+.check-status {
+  display: inline-block;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  color: #869397;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.check-status.pass {
+  color: var(--teal-dark);
+}
+
+.check-status.fail {
+  color: var(--danger);
+}
+
+.check-detail {
+  color: #89969a;
+  font-size: 9px;
+}
+
+.check-detail output {
+  display: inline-block;
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+}
+
+.footnote-line {
+  flex: 0 0 17px;
+  height: 1px;
+  margin-top: 7px;
+  background: var(--amber);
+}
+
+.method-note {
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 15px;
+  margin-top: 23px;
+  padding: 18px 22px;
+  border: 1px solid rgba(218, 226, 224, 0.78);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.method-index {
+  font-size: 12px;
+}
+
+.method-note h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.method-note p {
+  max-width: 650px;
+  margin: 0;
+  color: #79878d;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.method-tag {
+  padding: 7px 9px;
+  border: 1px solid #e1e9e5;
+  border-radius: 4px;
+  color: #82928d;
+  font-size: 8px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+.calculation-steps {
+  margin-top: 23px;
+  padding: 19px 22px;
+  border: 1px solid rgba(218, 226, 224, 0.9);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.calculation-steps .panel-kicker {
+  margin-bottom: 5px;
+}
+
+.calculation-steps h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.calculation-steps ol {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: calculation-step;
+}
+
+.calculation-steps li {
+  position: relative;
+  padding: 11px 13px 11px 41px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fcfdfc;
+  color: #64737a;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  counter-increment: calculation-step;
+}
+
+.calculation-steps li::before {
+  position: absolute;
+  top: 11px;
+  left: 13px;
+  color: var(--teal);
+  font-family: var(--mono);
+  font-size: 10px;
+  content: counter(calculation-step, decimal-leading-zero);
+}
+
+.page-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 0 27px;
+  color: #9aa5a7;
+  font-size: 8px;
+  letter-spacing: 0.45px;
+}
+
+.footer-divider {
+  padding: 0 4px;
+  color: var(--amber);
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: 62px;
+    padding: 0 24px;
+  }
+
+  main {
+    width: min(560px, calc(100% - 36px));
+  }
+  .intro {
+    padding-top: 48px;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .method-note {
+    grid-template-columns: 27px 1fr;
+  }
+
+  .calculation-steps {
+    padding: 17px;
+  }
+
+  .method-tag {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .page-footer {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 430px) {
+  .topbar-label {
+    font-size: 8px;
+    letter-spacing: 0.4px;
+  }
+
+  .topbar-divider {
+    padding: 0 3px;
+  }
+
+  .intro {
+    padding-top: 39px;
+  }
+
+  h1 {
+    letter-spacing: -1.7px;
+  }
+
+  .input-panel,
+  .result-panel {
+    padding: 23px 20px;
+  }
+
+  .field label {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metrics {
+    gap: 5px;
+  }
+
+  .metric {
+    padding: 9px 6px;
+  }
+
+  .metric-label {
+    font-size: 7px;
+  }
+}
+    </style>
+    <script>
+const STATION_SEGMENT_LENGTH = 100;
+const MAX_BISECTION_ITERATIONS = 100;
+
+function parseStation(value) {
+  const station = value.trim().replaceAll(",", "");
+  const stationMatch = station.match(/^(\d+)\+(\d+(?:\.\d+)?)$/);
+
+  if (stationMatch) {
+    const major = Number(stationMatch[1]);
+    const minor = Number(stationMatch[2]);
+    if (minor >= STATION_SEGMENT_LENGTH) {
+      throw new Error("The feet portion of a station must be less than 100.");
+    }
+    return major * STATION_SEGMENT_LENGTH + minor;
+  }
+
+  if (/^\d+(?:\.\d+)?$/.test(station)) {
+    return Number(station);
+  }
+
+  throw new Error("Enter a station such as 12+34.56 or a decimal distance in feet.");
+}
+
+function formatStation(feet) {
+  const roundedFeet = Math.round(feet * 100) / 100;
+  const major = Math.floor(roundedFeet / STATION_SEGMENT_LENGTH);
+  let minor = (roundedFeet - major * STATION_SEGMENT_LENGTH).toFixed(2);
+
+  if (Number(minor) >= STATION_SEGMENT_LENGTH) {
+    return `${String(major + 1).padStart(2, "0")}+00.00`;
+  }
+
+  minor = minor.padStart(5, "0");
+  return `${String(major).padStart(2, "0")}+${minor}`;
+}
+
+function lengthRatio(angleRadians) {
+  if (angleRadians === 0) {
+    return 2;
+  }
+  return angleRadians / Math.tan(angleRadians / 2);
+}
+
+function solveCentralAngle(lengthToTangentRatio) {
+  let low = 0;
+  let high = Math.PI;
+
+  for (let iteration = 0; iteration < MAX_BISECTION_ITERATIONS; iteration += 1) {
+    const midpoint = (low + high) / 2;
+    if (lengthRatio(midpoint) > lengthToTangentRatio) {
+      low = midpoint;
+    } else {
+      high = midpoint;
+    }
+  }
+
+  return (low + high) / 2;
+}
+
+function positiveNumber(value, label) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) {
+    throw new Error(`${label} must be a positive number.`);
+  }
+  return number;
+}
+
+function optionalPositiveNumber(value, label) {
+  return value.trim() === "" ? null : positiveNumber(value, label);
+}
+
+function approximatelyEqual(first, second, absoluteTolerance = 0.01) {
+  return Math.abs(first - second) <= Math.max(absoluteTolerance, Math.max(Math.abs(first), Math.abs(second)) * 1e-6);
+}
+
+function deriveGeometry({
+  pcStation = "",
+  piStation = "",
+  ptStation = "",
+  length,
+  tangent,
+  centralAngleDegrees,
+  radius,
+}) {
+  const stations = {
+    pc: pcStation.trim() === "" ? null : parseStation(pcStation),
+    pi: piStation.trim() === "" ? null : parseStation(piStation),
+    pt: ptStation.trim() === "" ? null : parseStation(ptStation),
+  };
+  if (Object.values(stations).every((station) => station === null)) {
+    throw new Error("Enter at least one of the PC, PI, or PT stations.");
+  }
+
+  const known = {};
+  const addKnown = (key, value) => {
+    const tolerance = key === "angle" ? 1e-6 : 0.01;
+    if (known[key] !== undefined && !approximatelyEqual(known[key], value, tolerance)) {
+      throw new Error("The entered geometry values are inconsistent.");
+    }
+    known[key] = value;
+  };
+
+  const inputLength = optionalPositiveNumber(length, "Curve length");
+  const inputTangent = optionalPositiveNumber(tangent, "Tangent length");
+  const inputAngle = optionalPositiveNumber(centralAngleDegrees, "Central angle");
+  const inputRadius = optionalPositiveNumber(radius, "Radius");
+
+  if (stations.pc !== null && stations.pi !== null && stations.pi <= stations.pc) {
+    throw new Error("PI station must be greater than PC station to calculate a positive tangent.");
+  }
+  if (stations.pc !== null && stations.pt !== null && stations.pt <= stations.pc) {
+    throw new Error("PT station must be greater than PC station to calculate a positive curve length.");
+  }
+
+  if (inputAngle !== null) {
+    if (inputAngle >= 180) {
+      throw new Error("Central angle must be less than 180 degrees.");
+    }
+    addKnown("angle", inputAngle * (Math.PI / 180));
+  }
+  if (inputLength !== null) addKnown("length", inputLength);
+  if (inputTangent !== null) addKnown("tangent", inputTangent);
+  if (inputRadius !== null) addKnown("radius", inputRadius);
+
+  let stationDifference = null;
+  if (stations.pc !== null && stations.pi !== null) {
+    addKnown("tangent", stations.pi - stations.pc);
+  }
+  if (stations.pc !== null && stations.pt !== null) {
+    addKnown("length", stations.pt - stations.pc);
+  }
+  if (stations.pi !== null && stations.pt !== null) {
+    stationDifference = stations.pi - stations.pt;
+    if (known.length !== undefined && known.tangent === undefined) {
+      addKnown("tangent", known.length + stationDifference);
+    } else if (known.tangent !== undefined && known.length === undefined) {
+      addKnown("length", known.tangent - stationDifference);
+    }
+  }
+
+  if (stationDifference !== null && known.angle !== undefined && known.radius === undefined) {
+    const scaleFactor = Math.tan(known.angle / 2) - known.angle;
+    if (Math.abs(scaleFactor) < Number.EPSILON) {
+      throw new Error("These inputs do not determine a unique curve radius.");
+    }
+    addKnown("radius", positiveNumber(stationDifference / scaleFactor, "Radius"));
+  }
+
+  const keys = Object.keys(known);
+  let geometry = null;
+  let geometryBasis = null;
+  for (let first = 0; first < keys.length && geometry === null; first += 1) {
+    for (let second = first + 1; second < keys.length && geometry === null; second += 1) {
+      const candidate = deriveFromPair(keys[first], known[keys[first]], keys[second], known[keys[second]]);
+      if (candidate !== null) {
+        geometry = candidate;
+        geometryBasis = {
+          firstKey: keys[first],
+          firstValue: known[keys[first]],
+          secondKey: keys[second],
+          secondValue: known[keys[second]],
+        };
+      }
+    }
+  }
+  if (geometry === null) {
+    throw new Error("Enter two of curve length, tangent, central angle, and radius, or provide all three stations.");
+  }
+
+  for (const [key, value] of Object.entries(known)) {
+    const tolerance = key === "angle" ? 1e-6 : 0.01;
+    if (!approximatelyEqual(geometry[key], value, tolerance)) {
+      throw new Error("The entered geometry values are inconsistent.");
+    }
+  }
+
+  let pc = stations.pc;
+  let pi = stations.pi;
+  let pt = stations.pt;
+  if (pc !== null) {
+    pi ??= pc + geometry.tangent;
+    pt ??= pc + geometry.length;
+  } else if (pi !== null) {
+    pc = pi - geometry.tangent;
+    pt ??= pc + geometry.length;
+  } else {
+    pc = pt - geometry.length;
+    pi = pc + geometry.tangent;
+  }
+
+  if (pc < 0 || pi < 0 || pt < 0) {
+    throw new Error("These inputs produce a negative station.");
+  }
+  if (
+    (stations.pc !== null && !approximatelyEqual(pc, stations.pc))
+    || (stations.pi !== null && !approximatelyEqual(pi, stations.pi))
+    || (stations.pt !== null && !approximatelyEqual(pt, stations.pt))
+  ) {
+    throw new Error("The entered stations are inconsistent with the curve geometry.");
+  }
+
+  return { ...geometry, pc, pi, pt, geometryBasis };
+}
+
+function deriveFromPair(firstKey, firstValue, secondKey, secondValue) {
+  const values = { [firstKey]: firstValue, [secondKey]: secondValue };
+  let angle;
+  let curveRadius;
+
+  if (values.length !== undefined && values.tangent !== undefined) {
+    const ratio = values.length / values.tangent;
+    if (ratio >= 2) {
+      throw new Error("These inputs do not define a finite simple circular curve: L must be less than 2T.");
+    }
+    angle = solveCentralAngle(ratio);
+    curveRadius = values.tangent / Math.tan(angle / 2);
+  } else if (values.length !== undefined && values.angle !== undefined) {
+    angle = values.angle;
+    curveRadius = values.length / angle;
+  } else if (values.length !== undefined && values.radius !== undefined) {
+    curveRadius = values.radius;
+    angle = values.length / curveRadius;
+  } else if (values.tangent !== undefined && values.angle !== undefined) {
+    angle = values.angle;
+    curveRadius = values.tangent / Math.tan(angle / 2);
+  } else if (values.tangent !== undefined && values.radius !== undefined) {
+    curveRadius = values.radius;
+    angle = 2 * Math.atan(values.tangent / curveRadius);
+  } else if (values.angle !== undefined && values.radius !== undefined) {
+    angle = values.angle;
+    curveRadius = values.radius;
+  } else {
+    return null;
+  }
+
+  if (!Number.isFinite(angle) || angle <= 0 || angle >= Math.PI) {
+    throw new Error("These inputs do not define a finite simple circular curve: the central angle must be between 0 and 180 degrees.");
+  }
+  const curveLength = curveRadius * angle;
+  const curveTangent = curveRadius * Math.tan(angle / 2);
+  if (![curveRadius, curveLength, curveTangent].every((value) => Number.isFinite(value) && value > 0)) {
+    throw new Error("These inputs do not define a finite simple circular curve.");
+  }
+  return {
+    length: curveLength,
+    tangent: curveTangent,
+    angle,
+    radius: curveRadius,
+  };
+}
+
+function formatStepNumber(value, digits = 2) {
+  return value.toFixed(digits);
+}
+
+function buildCalculationSteps({
+  geometryBasis,
+  pc,
+  pi,
+  pt,
+  pcStation,
+  piStation,
+  ptStation,
+  curveLength,
+  curveTangent,
+  centralAngleRadians,
+  curveRadius,
+  speed,
+  superelevationRate,
+  friction,
+  minimumRadius,
+  middleOrdinate,
+  externalDistance,
+  sightDistance,
+  clearance,
+  requiredClearance,
+}) {
+  const { firstKey, firstValue, secondKey, secondValue } = geometryBasis;
+  const values = { [firstKey]: firstValue, [secondKey]: secondValue };
+  const has = (key) => values[key] !== undefined;
+  const angleDegrees = centralAngleRadians * (180 / Math.PI);
+  const angleText = formatStepNumber(angleDegrees, 4);
+  const radiansText = formatStepNumber(centralAngleRadians, 6);
+  let geometryStep;
+
+  if (has("length") && has("tangent")) {
+    geometryStep = `Solve L/T = Δ/tan(Δ/2): ${formatStepNumber(values.length)} / ${formatStepNumber(values.tangent)} = ${formatStepNumber(values.length / values.tangent, 6)}; solving gives Δ = ${angleText}° (${radiansText} rad), then R = T/tan(Δ/2) = ${formatStepNumber(curveRadius)} ft.`;
+  } else if (has("length") && has("angle")) {
+    geometryStep = `Convert Δ = ${formatStepNumber(values.angle * (180 / Math.PI), 4)}° × π/180 = ${formatStepNumber(values.angle, 6)} rad; R = L/Δ = ${formatStepNumber(values.length)} / ${formatStepNumber(values.angle, 6)} = ${formatStepNumber(curveRadius)} ft.`;
+  } else if (has("length") && has("radius")) {
+    geometryStep = `Δ = L/R = ${formatStepNumber(values.length)} / ${formatStepNumber(values.radius)} = ${formatStepNumber(centralAngleRadians, 6)} rad (${angleText}°).`;
+  } else if (has("tangent") && has("angle")) {
+    geometryStep = `Convert Δ = ${formatStepNumber(values.angle * (180 / Math.PI), 4)}° × π/180 = ${formatStepNumber(values.angle, 6)} rad; R = T/tan(Δ/2) = ${formatStepNumber(values.tangent)} / tan(${formatStepNumber(values.angle / 2, 6)}) = ${formatStepNumber(curveRadius)} ft.`;
+  } else if (has("tangent") && has("radius")) {
+    geometryStep = `Δ = 2 atan(T/R) = 2 atan(${formatStepNumber(values.tangent)} / ${formatStepNumber(values.radius)}) = ${formatStepNumber(centralAngleRadians, 6)} rad (${angleText}°).`;
+  } else {
+    geometryStep = `Convert Δ = ${formatStepNumber(values.angle * (180 / Math.PI), 4)}° × π/180 = ${formatStepNumber(values.angle, 6)} rad; use R = ${formatStepNumber(values.radius)} ft.`;
+  }
+
+  const stationBase = pcStation.trim() !== ""
+    ? `PC = ${formatStation(pc)}`
+    : piStation.trim() !== ""
+      ? `PI = ${formatStation(pi)}`
+      : `PT = ${formatStation(pt)}`;
+  let stationStep;
+  if (pcStation.trim() !== "") {
+    stationStep = `Stationing: from ${stationBase}, PI = PC + T = ${formatStepNumber(pc)} + ${formatStepNumber(curveTangent)} = ${formatStepNumber(pi)} ft and PT = PC + L = ${formatStepNumber(pc)} + ${formatStepNumber(curveLength)} = ${formatStepNumber(pt)} ft.`;
+  } else if (piStation.trim() !== "") {
+    stationStep = `Stationing: from ${stationBase}, PC = PI − T = ${formatStepNumber(pi)} − ${formatStepNumber(curveTangent)} = ${formatStepNumber(pc)} ft and PT = PC + L = ${formatStepNumber(pc)} + ${formatStepNumber(curveLength)} = ${formatStepNumber(pt)} ft.`;
+  } else {
+    stationStep = `Stationing: from ${stationBase}, PC = PT − L = ${formatStepNumber(pt)} − ${formatStepNumber(curveLength)} = ${formatStepNumber(pc)} ft and PI = PC + T = ${formatStepNumber(pc)} + ${formatStepNumber(curveTangent)} = ${formatStepNumber(pi)} ft.`;
+  }
+  const sightStep = sightDistance <= curveLength
+    ? `Sight clearance (SSD ≤ L): R[1 − cos(S/(2R))] = ${formatStepNumber(curveRadius)}[1 − cos(${formatStepNumber(sightDistance)} / (2 × ${formatStepNumber(curveRadius)}))] = ${formatStepNumber(requiredClearance)} ft.`
+    : `Sight clearance (SSD > L): M + [(S − L)/2]sin(Δ/2) = ${formatStepNumber(middleOrdinate)} + [(${formatStepNumber(sightDistance)} − ${formatStepNumber(curveLength)})/2]sin(${formatStepNumber(centralAngleRadians / 2, 6)}) = ${formatStepNumber(requiredClearance)} ft.`;
+
+  return [
+    `Geometry: ${geometryStep} Then L = RΔ = ${formatStepNumber(curveRadius)} × ${radiansText} = ${formatStepNumber(curveLength)} ft and T = R tan(Δ/2) = ${formatStepNumber(curveTangent)} ft.`,
+    stationStep + ` Final stations: PC ${formatStation(pc)}, PI ${formatStation(pi)}, PT ${formatStation(pt)}.`,
+    `Minimum radius: Rmin = V²/[15(e + f)] = ${formatStepNumber(speed)}²/[15(${formatStepNumber(superelevationRate, 4)} + ${formatStepNumber(friction, 4)})] = ${formatStepNumber(minimumRadius)} ft.`,
+    `Curve offsets: M = R[1 − cos(Δ/2)] = ${formatStepNumber(middleOrdinate)} ft; E = R[sec(Δ/2) − 1] = ${formatStepNumber(externalDistance)} ft.`,
+    sightStep + ` Available clearance = ${formatStepNumber(clearance)} ft, so the sight-distance check ${clearance >= requiredClearance ? "passes" : "fails"}. Trigonometric angles are evaluated in radians.`,
+    `Radius check: ${formatStepNumber(curveRadius)} ft ${curveRadius >= minimumRadius ? "≥" : "<"} ${formatStepNumber(minimumRadius)} ft minimum, so the radius check ${curveRadius >= minimumRadius ? "passes" : "fails"}.`,
+  ];
+}
+
+function calculateCurve({
+  pcStation = "",
+  piStation = "",
+  ptStation = "",
+  length = "",
+  tangent = "",
+  centralAngleDegrees = "",
+  radius = "",
+  designSpeed,
+  superelevation,
+  sideFrictionFactor,
+  stoppingSightDistance,
+  availableClearance,
+}) {
+  const geometry = deriveGeometry({
+    pcStation,
+    piStation,
+    ptStation,
+    length,
+    tangent,
+    centralAngleDegrees,
+    radius,
+  });
+  const {
+    pc,
+    pi,
+    pt,
+    length: curveLength,
+    tangent: curveTangent,
+    angle: centralAngleRadians,
+    radius: curveRadius,
+    geometryBasis,
+  } = geometry;
+  const speed = positiveNumber(designSpeed, "Design speed");
+  const friction = positiveNumber(sideFrictionFactor, "Side-friction factor");
+  const sightDistance = positiveNumber(stoppingSightDistance, "Stopping sight distance");
+  const clearance = Number(availableClearance);
+  const superelevationPercent = Number(superelevation);
+
+  if (!Number.isFinite(superelevationPercent) || superelevationPercent < 0 || superelevationPercent > 12) {
+    throw new Error("Superelevation must be between 0 and 12 percent.");
+  }
+  if (!Number.isFinite(clearance) || clearance < 0) {
+    throw new Error("Available clearance must be zero or greater.");
+  }
+
+  const superelevationRate = superelevationPercent / 100;
+  const minimumRadius = (speed ** 2) / (15 * (superelevationRate + friction));
+  const middleOrdinate = curveRadius * (1 - Math.cos(centralAngleRadians / 2));
+  const externalDistance = curveRadius * (1 / Math.cos(centralAngleRadians / 2) - 1);
+  const requiredClearance = sightDistance <= curveLength
+    ? curveRadius * (1 - Math.cos(sightDistance / (2 * curveRadius)))
+    : middleOrdinate + ((sightDistance - curveLength) / 2) * Math.sin(centralAngleRadians / 2);
+
+  const result = {
+    pc,
+    pi,
+    pt,
+    curveLength,
+    tangent: curveTangent,
+    centralAngleDegrees: centralAngleRadians * (180 / Math.PI),
+    radius: curveRadius,
+    minimumRadius,
+    middleOrdinate,
+    externalDistance,
+    designSpeed: speed,
+    superelevationPercent,
+    sideFrictionFactor: friction,
+    stoppingSightDistance: sightDistance,
+    availableClearance: clearance,
+    requiredClearance,
+    radiusPasses: curveRadius >= minimumRadius,
+    sightDistancePasses: clearance >= requiredClearance,
+  };
+  result.calculationSteps = buildCalculationSteps({
+    geometryBasis,
+    pc,
+    pi,
+    pt,
+    pcStation,
+    piStation,
+    ptStation,
+    curveLength,
+    curveTangent,
+    centralAngleRadians,
+    curveRadius,
+    speed,
+    superelevationRate,
+    friction,
+    minimumRadius,
+    middleOrdinate,
+    externalDistance,
+    sightDistance,
+    clearance,
+    requiredClearance,
+  });
+  return result;
+}
+
+const form = typeof document === "undefined" ? null : document.querySelector("#curve-form");
+
+if (form) {
+  const pcInput = document.querySelector("#pc");
+  const piInput = document.querySelector("#pi");
+  const ptInput = document.querySelector("#pt");
+  const lengthInput = document.querySelector("#length");
+  const tangentInput = document.querySelector("#tangent");
+  const angleInput = document.querySelector("#central-angle");
+  const radiusInput = document.querySelector("#radius");
+  const speedInput = document.querySelector("#design-speed");
+  const superelevationInput = document.querySelector("#superelevation");
+  const frictionInput = document.querySelector("#side-friction");
+  const sightDistanceInput = document.querySelector("#sight-distance");
+  const clearanceInput = document.querySelector("#available-clearance");
+  const errorMessage = document.querySelector("#error-message");
+  const calculationSteps = document.querySelector("#calculation-steps");
+  const calculationStepsList = document.querySelector("#calculation-steps-list");
+  const ptResult = document.querySelector("#pt-result");
+  const resultCaption = document.querySelector("#result-caption");
+  const tangentResult = document.querySelector("#tangent-result");
+  const angleResult = document.querySelector("#angle-result");
+  const radiusResult = document.querySelector("#radius-result");
+  const minimumRadiusResult = document.querySelector("#minimum-radius-result");
+  const middleOrdinateResult = document.querySelector("#middle-ordinate-result");
+  const externalResult = document.querySelector("#external-result");
+  const requiredClearanceResult = document.querySelector("#required-clearance-result");
+  const availableClearanceResult = document.querySelector("#available-clearance-result");
+  const actualRadiusCheckValue = document.querySelector("#actual-radius-check-value");
+  const minimumRadiusCheckValue = document.querySelector("#minimum-radius-check-value");
+  const radiusCheck = document.querySelector("#radius-check");
+  const sightCheck = document.querySelector("#sight-check");
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    errorMessage.hidden = true;
+    errorMessage.textContent = "";
+    calculationSteps.hidden = true;
+
+    try {
+      if (speedInput.value.trim() === "") speedInput.value = "55";
+      if (frictionInput.value.trim() === "") frictionInput.value = "0.12";
+      if (sightDistanceInput.value.trim() === "") sightDistanceInput.value = "495";
+
+      const result = calculateCurve({
+        pcStation: pcInput.value,
+        piStation: piInput.value,
+        ptStation: ptInput.value,
+        length: lengthInput.value,
+        tangent: tangentInput.value,
+        centralAngleDegrees: angleInput.value,
+        radius: radiusInput.value,
+        designSpeed: speedInput.value,
+        superelevation: superelevationInput.value,
+        sideFrictionFactor: frictionInput.value,
+        stoppingSightDistance: sightDistanceInput.value,
+        availableClearance: clearanceInput.value,
+      });
+
+      ptResult.textContent = formatStation(result.pt);
+      ptResult.classList.remove("placeholder");
+      tangentResult.textContent = result.tangent.toFixed(2);
+      angleResult.textContent = result.centralAngleDegrees.toFixed(4);
+      radiusResult.textContent = result.radius.toFixed(2);
+      minimumRadiusResult.textContent = result.minimumRadius.toFixed(2);
+      middleOrdinateResult.textContent = result.middleOrdinate.toFixed(2);
+      externalResult.textContent = result.externalDistance.toFixed(2);
+      requiredClearanceResult.textContent = result.requiredClearance.toFixed(2);
+      availableClearanceResult.textContent = result.availableClearance.toFixed(2);
+      actualRadiusCheckValue.textContent = result.radius.toFixed(2);
+      minimumRadiusCheckValue.textContent = result.minimumRadius.toFixed(2);
+      radiusCheck.textContent = result.radiusPasses ? "MEETS MINIMUM" : "BELOW MINIMUM";
+      radiusCheck.className = `check-status ${result.radiusPasses ? "pass" : "fail"}`;
+      sightCheck.textContent = result.sightDistancePasses ? "ADEQUATE" : "INSUFFICIENT";
+      sightCheck.className = `check-status ${result.sightDistancePasses ? "pass" : "fail"}`;
+      resultCaption.textContent = `PC ${formatStation(result.pc)} · PI ${formatStation(result.pi)} · L ${result.curveLength.toFixed(2)} ft`;
+      calculationStepsList.replaceChildren(...result.calculationSteps.map((step) => {
+        const item = document.createElement("li");
+        item.textContent = step;
+        return item;
+      }));
+      calculationSteps.hidden = false;
+    } catch (error) {
+      errorMessage.textContent = error.message;
+      errorMessage.hidden = false;
+    }
+  });
+}
+
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="CurveDesk home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 25C10 25 11 8 27 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="5" cy="25" r="2.5" fill="currentColor"/>
+            <circle cx="27" cy="8" r="2.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>curve<span class="brand-light">desk</span></span>
+      </a>
+      <span class="topbar-label"><span class="status-dot"></span> FIELD CALCULATOR <span class="topbar-divider">/</span> US CUSTOMARY</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span>01</span> &nbsp; HORIZONTAL ALIGNMENT</p>
+        <h1 id="page-title">Lay out the curve.<br><span>Know your next station.</span></h1>
+        <p class="intro-copy">Check simple-curve geometry, minimum radius, and horizontal sight clearance from your alignment and design criteria.</p>
+      </section>
+
+      <section class="workspace" aria-label="Horizontal curve calculator">
+        <form class="panel input-panel" id="curve-form" novalidate>
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow panel-kicker">CURVE INPUTS</p>
+              <h2>Set your alignment</h2>
+            </div>
+            <span class="step-badge">01 — 03</span>
+          </div>
+
+          <div class="field">
+            <label for="pc">PC station <span class="field-symbol">POINT OF CURVATURE</span></label>
+            <div class="input-wrap">
+              <input id="pc" name="pc" type="text" inputmode="decimal" placeholder="12+34.56" autocomplete="off">
+              <span class="unit-chip">STA</span>
+            </div>
+            <p class="field-hint">Station notation (12+34.56) or decimal feet</p>
+          </div>
+
+          <div class="field">
+            <label for="pi">PI station <span class="field-symbol">POINT OF INTERSECTION</span></label>
+            <div class="input-wrap">
+              <input id="pi" name="pi" type="text" inputmode="decimal" placeholder="15+84.56" autocomplete="off">
+              <span class="unit-chip">STA</span>
+            </div>
+            <p class="field-hint">Leave blank to calculate from the other inputs</p>
+          </div>
+
+          <div class="field">
+            <label for="pt">PT station <span class="field-symbol">POINT OF TANGENCY</span></label>
+            <div class="input-wrap">
+              <input id="pt" name="pt" type="text" inputmode="decimal" placeholder="16+34.56" autocomplete="off">
+              <span class="unit-chip">STA</span>
+            </div>
+            <p class="field-hint">Enter any station reference; the others can be calculated</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="length">Curve length <span class="field-symbol">L</span></label>
+              <div class="input-wrap">
+                <input id="length" name="length" type="number" min="0" step="any" placeholder="400.00">
+                <span class="unit-chip">FT</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="tangent">Tangent <span class="field-symbol">T</span></label>
+              <div class="input-wrap">
+                <input id="tangent" name="tangent" type="number" min="0" step="any" placeholder="350.00">
+                <span class="unit-chip">FT</span>
+              </div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="central-angle">Central angle <span class="field-symbol">Δ</span></label>
+              <div class="input-wrap">
+                <input id="central-angle" name="centralAngle" type="number" min="0" max="180" step="any" placeholder="60">
+                <span class="unit-chip">DEG</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="radius">Radius <span class="field-symbol">R</span></label>
+              <div class="input-wrap">
+                <input id="radius" name="radius" type="number" min="0" step="any" placeholder="400.00">
+                <span class="unit-chip">FT</span>
+              </div>
+            </div>
+          </div>
+          <p class="field-hint">Enter two of L, T, Δ, and R plus a station reference, or provide all three stations. PC + PI or PC + PT can supply one geometry value. Extra entries are checked for consistency.</p>
+
+          <div class="field">
+            <label for="design-speed">Design speed <span class="field-symbol">V</span></label>
+            <div class="input-wrap">
+              <input id="design-speed" name="designSpeed" type="number" min="1" step="any" placeholder="55" required>
+              <span class="unit-chip">MPH</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="superelevation">Superelevation <span class="field-symbol">e</span></label>
+              <div class="input-wrap">
+                <input id="superelevation" name="superelevation" type="number" min="0" max="12" step="any" placeholder="6" required>
+                <span class="unit-chip">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="side-friction">Side friction <span class="field-symbol">f</span></label>
+              <div class="input-wrap">
+                <input id="side-friction" name="sideFriction" type="number" min="0.001" max="1" step="any" placeholder="0.12" required>
+                <span class="unit-chip">FACTOR</span>
+              </div>
+            </div>
+          </div>
+          <p class="field-hint">Enter the applicable AASHTO 2024 side-friction factor for this speed.</p>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="sight-distance">Required SSD <span class="field-symbol">S</span></label>
+              <div class="input-wrap">
+                <input id="sight-distance" name="sightDistance" type="number" min="1" step="any" placeholder="495" required>
+                <span class="unit-chip">FT</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="available-clearance">Available clearance <span class="field-symbol">M<sub>a</sub></span></label>
+              <div class="input-wrap">
+                <input id="available-clearance" name="availableClearance" type="number" min="0" step="any" placeholder="20" required>
+                <span class="unit-chip">FT</span>
+              </div>
+            </div>
+          </div>
+          <p class="field-hint">Use the governing SSD and measured inside clearance from the curve centerline.</p>
+
+          <div class="form-note">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 9v4M10 6.5v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Assumes US customary units, a simple circular curve, and no station equations. Design checks still require speed, superelevation, side friction, SSD, and available clearance.
+          </div>
+
+          <button class="calculate-button" type="submit">
+            Calculate curve
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <p class="error-message" id="error-message" role="alert" hidden></p>
+        </form>
+
+        <section class="panel result-panel" aria-labelledby="result-title" aria-live="polite">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow panel-kicker">CALCULATED OUTPUT</p>
+              <h2 id="result-title">Curve results</h2>
+            </div>
+            <span class="result-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 18c5 0 5-12 16-12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="4" cy="18" r="2" fill="currentColor"/>
+                <circle cx="20" cy="6" r="2" fill="currentColor"/>
+              </svg>
+            </span>
+          </div>
+
+          <div class="pt-result">
+            <div class="result-label"><span class="result-dot"></span> POINT OF TANGENCY <span class="result-symbol">PT</span></div>
+            <output class="pt-value placeholder" id="pt-result" for="pc pi pt length tangent central-angle radius">—+—</output>
+            <p class="result-caption" id="result-caption">Enter curve inputs to calculate the PT station.</p>
+          </div>
+
+          <div class="metrics" aria-label="Derived curve geometry">
+            <div class="metric">
+              <span class="metric-label">TANGENT <span>T</span></span>
+              <output class="metric-value" id="tangent-result">—</output>
+              <span class="metric-unit">FT</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">CENTRAL ANGLE <span>Δ</span></span>
+              <output class="metric-value" id="angle-result">—</output>
+              <span class="metric-unit">DEG</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">RADIUS <span>R</span></span>
+              <output class="metric-value" id="radius-result">—</output>
+              <span class="metric-unit">FT</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">MIN. RADIUS <span>R<sub>min</sub></span></span>
+              <output class="metric-value" id="minimum-radius-result">—</output>
+              <span class="metric-unit">FT</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">MIDDLE ORDINATE <span>M</span></span>
+              <output class="metric-value" id="middle-ordinate-result">—</output>
+              <span class="metric-unit">FT</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">EXTERNAL <span>E</span></span>
+              <output class="metric-value" id="external-result">—</output>
+              <span class="metric-unit">FT</span>
+            </div>
+          </div>
+
+          <div class="design-checks">
+            <div class="design-check">
+              <div>
+                <span class="check-label">MINIMUM RADIUS CHECK</span>
+                <output class="check-status" id="radius-check">—</output>
+              </div>
+              <span class="check-detail">Curve radius <output id="actual-radius-check-value">—</output> ft / minimum <output id="minimum-radius-check-value">—</output> ft</span>
+            </div>
+            <div class="design-check">
+              <div>
+                <span class="check-label">SIGHT DISTANCE CHECK</span>
+                <output class="check-status" id="sight-check">—</output>
+              </div>
+              <span class="check-detail">Clearance <output id="available-clearance-result">—</output> ft / required <output id="required-clearance-result">—</output> ft for the entered SSD.</span>
+            </div>
+          </div>
+
+          <div class="result-footnote" id="geometry-note">
+            <span class="footnote-line"></span>
+            <span>R<sub>min</sub> = V² / [15(e + f)]; V is mph and entered superelevation percent is converted to a decimal.</span>
+          </div>
+        </section>
+      </section>
+
+      <section class="method-note" aria-label="Calculation assumptions">
+        <span class="method-index">02</span>
+        <div>
+          <h2>Curve checks, clearly stated.</h2>
+          <p>PT is PC + L. Curve geometry is solved from T = PI − PC; the radius, middle ordinate, and external distance use simple circular-curve relationships. Sight clearance is checked against required SSD. Station equations and spiral transitions are not supported.</p>
+        </div>
+        <span class="method-tag">AASHTO 2024 INPUTS</span>
+      </section>
+
+      <section class="calculation-steps" id="calculation-steps" aria-labelledby="calculation-steps-title" aria-live="polite" hidden>
+        <p class="eyebrow panel-kicker">WORKED CALCULATION</p>
+        <h2 id="calculation-steps-title">Steps used to solve</h2>
+        <ol id="calculation-steps-list"></ol>
+      </section>
+
+      <footer class="page-footer">
+        <span>CURVEDESK <span class="footer-divider">·</span> PRELIMINARY GEOMETRY</span>
+        <span>Verify design criteria against the governing standards and project requirements.</span>
+      </footer>
+    </main>
+  </body>
+</html>
