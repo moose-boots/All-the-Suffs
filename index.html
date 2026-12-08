@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101c29">
+    <meta
+      name="description"
+      content="Calculate horizontal curve stations and basic simple-curve geometry."
+    >
+    <title>CurveDesk — Horizontal curve calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="CurveDesk home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 25C10 25 11 8 27 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="5" cy="25" r="2.5" fill="currentColor"/>
+            <circle cx="27" cy="8" r="2.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>curve<span class="brand-light">desk</span></span>
+      </a>
+      <span class="topbar-label"><span class="status-dot"></span> FIELD CALCULATOR <span class="topbar-divider">/</span> US CUSTOMARY</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span>01</span> &nbsp; HORIZONTAL ALIGNMENT</p>
+        <h1 id="page-title">Lay out the curve.<br><span>Know your next station.</span></h1>
+        <p class="intro-copy">Check simple-curve geometry, minimum radius, and horizontal sight clearance from your alignment and design criteria.</p>
+      </section>
+
+      <section class="workspace" aria-label="Horizontal curve calculator">
+        <form class="panel input-panel" id="curve-form" novalidate>
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow panel-kicker">CURVE INPUTS</p>
+              <h2>Set your alignment</h2>
+            </div>
+            <span class="step-badge">01 — 03</span>
+          </div>
+
+          <div class="field">
+            <label for="pc">PC station <span class="field-symbol">POINT OF CURVATURE</span></label>
+            <div class="input-wrap">
+              <input id="pc" name="pc" type="text" inputmode="decimal" placeholder="12+34.56" autocomplete="off">
+              <span class="unit-chip">STA</span>
+            </div>
+            <p class="field-hint">Station notation (12+34.56) or decimal feet</p>
+          </div>
+
+          <div class="field">
+            <label for="pi">PI station <span class="field-symbol">POINT OF INTERSECTION</span></label>
+            <div class="input-wrap">
+              <input id="pi" name="pi" type="text" inputmode="decimal" placeholder="15+84.56" autocomplete="off">
+              <span class="unit-chip">STA</span>
+            </div>
+            <p class="field-hint">Leave blank to calculate from the other inputs</p>
+          </div>
+
+          <div class="field">
+            <label for="pt">PT station <span class="field-symbol">POINT OF TANGENCY</span></label>
+            <div class="input-wrap">
+              <input id="pt" name="pt" type="text" inputmode="decimal" placeholder="16+34.56" autocomplete="off">
+              <span class="unit-chip">STA</span>
+            </div>
+            <p class="field-hint">Enter any station reference; the others can be calculated</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="length">Curve length <span class="field-symbol">L</span></label>
+              <div class="input-wrap">
+                <input id="length" name="length" type="number" min="0" step="any" placeholder="400.00">
+                <span class="unit-chip">FT</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="tangent">Tangent <span class="field-symbol">T</span></label>
+              <div class="input-wrap">
+                <input id="tangent" name="tangent" type="number" min="0" step="any" placeholder="350.00">
+                <span class="unit-chip">FT</span>
+              </div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="central-angle">Central angle <span class="field-symbol">Δ</span></label>
+              <div class="input-wrap">
+                <input id="central-angle" name="centralAngle" type="number" min="0" max="180" step="any" placeholder="60">
+                <span class="unit-chip">DEG</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="radius">Radius <span class="field-symbol">R</span></label>
+              <div class="input-wrap">
+                <input id="radius" name="radius" type="number" min="0" step="any" placeholder="400.00">
+                <span class="unit-chip">FT</span>
+              </div>
+            </div>
+          </div>
+          <p class="field-hint">Enter two of L, T, Δ, and R plus a station reference, or provide all three stations. PC + PI or PC + PT can supply one geometry value. Extra entries are checked for consistency.</p>
+
+          <div class="field">
+            <label for="design-speed">Design speed <span class="field-symbol">V</span></label>
+            <div class="input-wrap">
+              <input id="design-speed" name="designSpeed" type="number" min="1" step="any" placeholder="55" required>
+              <span class="unit-chip">MPH</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="superelevation">Superelevation <span class="field-symbol">e</span></label>
+              <div class="input-wrap">
+                <input id="superelevation" name="superelevation" type="number" min="0" max="12" step="any" placeholder="6" required>
+                <span class="unit-chip">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="side-friction">Side friction <span class="field-symbol">f</span></label>
+              <div class="input-wrap">
+                <input id="side-friction" name="sideFriction" type="number" min="0.001" max="1" step="any" placeholder="0.12" required>
+                <span class="unit-chip">FACTOR</span>
+              </div>
+            </div>
+          </div>
+          <p class="field-hint">Enter the applicable AASHTO 2024 side-friction factor for this speed.</p>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="sight-distance">Required SSD <span class="field-symbol">S</span></label>
+              <div class="input-wrap">
+                <input id="sight-distance" name="sightDistance" type="number" min="1" step="any" placeholder="495" required>
+                <span class="unit-chip">FT</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="available-clearance">Available clearance <span class="field-symbol">M<sub>a</sub></span></label>
+              <div class="input-wrap">
+                <input id="available-clearance" name="availableClearance" type="number" min="0" step="any" placeholder="20" required>
+                <span class="unit-chip">FT</span>
+              </div>
+            </div>
+          </div>
+          <p class="field-hint">Use the governing SSD and measured inside clearance from the curve centerline.</p>
+
+          <div class="form-note">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 9v4M10 6.5v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Assumes US customary units, a simple circular curve, and no station equations. Design checks still require speed, superelevation, side friction, SSD, and available clearance.
+          </div>
+
+          <button class="calculate-button" type="submit">
+            Calculate curve
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <p class="error-message" id="error-message" role="alert" hidden></p>
+        </form>
+
+        <section class="panel result-panel" aria-labelledby="result-title" aria-live="polite">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow panel-kicker">CALCULATED OUTPUT</p>
+              <h2 id="result-title">Curve results</h2>
+            </div>
+            <span class="result-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 18c5 0 5-12 16-12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="4" cy="18" r="2" fill="currentColor"/>
+                <circle cx="20" cy="6" r="2" fill="currentColor"/>
+              </svg>
+            </span>
+          </div>
+
+          <div class="pt-result">
+            <div class="result-label"><span class="result-dot"></span> POINT OF TANGENCY <span class="result-symbol">PT</span></div>
+            <output class="pt-value placeholder" id="pt-result" for="pc pi pt length tangent central-angle radius">—+—</output>
+            <p class="result-caption" id="result-caption">Enter curve inputs to calculate the PT station.</p>
+          </div>
+
+          <div class="metrics" aria-label="Derived curve geometry">
+            <div class="metric">
+              <span class="metric-label">TANGENT <span>T</span></span>
+              <output class="metric-value" id="tangent-result">—</output>
+              <span class="metric-unit">FT</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">CENTRAL ANGLE <span>Δ</span></span>
+              <output class="metric-value" id="angle-result">—</output>
+              <span class="metric-unit">DEG</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">RADIUS <span>R</span></span>
+              <output class="metric-value" id="radius-result">—</output>
+              <span class="metric-unit">FT</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">MIN. RADIUS <span>R<sub>min</sub></span></span>
+              <output class="metric-value" id="minimum-radius-result">—</output>
+              <span class="metric-unit">FT</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">MIDDLE ORDINATE <span>M</span></span>
+              <output class="metric-value" id="middle-ordinate-result">—</output>
+              <span class="metric-unit">FT</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">EXTERNAL <span>E</span></span>
+              <output class="metric-value" id="external-result">—</output>
+              <span class="metric-unit">FT</span>
+            </div>
+          </div>
+
+          <div class="design-checks">
+            <div class="design-check">
+              <div>
+                <span class="check-label">MINIMUM RADIUS CHECK</span>
+                <output class="check-status" id="radius-check">—</output>
+              </div>
+              <span class="check-detail">Curve radius <output id="actual-radius-check-value">—</output> ft / minimum <output id="minimum-radius-check-value">—</output> ft</span>
+            </div>
+            <div class="design-check">
+              <div>
+                <span class="check-label">SIGHT DISTANCE CHECK</span>
+                <output class="check-status" id="sight-check">—</output>
+              </div>
+              <span class="check-detail">Clearance <output id="available-clearance-result">—</output> ft / required <output id="required-clearance-result">—</output> ft for the entered SSD.</span>
+            </div>
+          </div>
+
+          <div class="result-footnote" id="geometry-note">
+            <span class="footnote-line"></span>
+            <span>R<sub>min</sub> = V² / [15(e + f)]; V is mph and entered superelevation percent is converted to a decimal.</span>
+          </div>
+        </section>
+      </section>
+
+      <section class="method-note" aria-label="Calculation assumptions">
+        <span class="method-index">02</span>
+        <div>
+          <h2>Curve checks, clearly stated.</h2>
+          <p>PT is PC + L. Curve geometry is solved from T = PI − PC; the radius, middle ordinate, and external distance use simple circular-curve relationships. Sight clearance is checked against required SSD. Station equations and spiral transitions are not supported.</p>
+        </div>
+        <span class="method-tag">AASHTO 2024 INPUTS</span>
+      </section>
+
+      <section class="calculation-steps" id="calculation-steps" aria-labelledby="calculation-steps-title" aria-live="polite" hidden>
+        <p class="eyebrow panel-kicker">WORKED CALCULATION</p>
+        <h2 id="calculation-steps-title">Steps used to solve</h2>
+        <ol id="calculation-steps-list"></ol>
+      </section>
+
+      <footer class="page-footer">
+        <span>CURVEDESK <span class="footer-divider">·</span> PRELIMINARY GEOMETRY</span>
+        <span>Verify design criteria against the governing standards and project requirements.</span>
+      </footer>
+    </main>
+  </body>
+</html>
